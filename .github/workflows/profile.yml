@@ -1,0 +1,43 @@
+name: Refresh profile artwork
+on:
+  schedule:
+    - cron: '37 18 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/**
+      - .github/workflows/profile.yml
+permissions:
+  contents: write
+concurrency:
+  group: profile-artwork
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Refresh public statistics
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/update_profile.py
+      - name: Generate contribution snakes
+        uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b
+        with:
+          github_user_name: Fairizzz
+          outputs: |
+            assets/snake.svg?color_snake=#0d9488&color_dots=#ebedf0,#99f6e4,#5eead4,#14b8a6,#0f766e
+            assets/snake-dark.svg?palette=github-dark&color_snake=#a78bfa&color_dots=#161b22,#134e4a,#0f766e,#14b8a6,#5eead4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Save refreshed artwork
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/stats.svg assets/snake.svg assets/snake-dark.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh profile statistics and contribution artwork"
+          git push origin HEAD:main
