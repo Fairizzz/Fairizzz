@@ -30,10 +30,6 @@
 
 All four tools include usage examples and tests. No third-party Python packages required.
 
-### Public workspace
-
-<img src="./assets/stats.svg" width="100%" alt="Automatically updated public GitHub statistics" />
-
 ### Contribution trail
 
 <picture>
